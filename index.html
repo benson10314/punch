@@ -239,6 +239,24 @@ body{
 .chead{display:flex;align-items:center;gap:8px;margin:0 0 10px}
 .chead h3{margin:0}
 .chead .qgo{margin-left:auto}
+/* 每月出勤時數 */
+.hsel{margin-left:auto;padding:7px 9px;font-size:13.5px;font-family:inherit;font-weight:600;border:1.5px solid var(--line);
+  border-radius:9px;background:#f8fafc;color:var(--ink);max-width:60%}
+.hsum{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:11px}
+.hsum div{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:9px 4px;text-align:center}
+.hsum b{display:block;font-size:21px;font-variant-numeric:tabular-nums;line-height:1.2}
+.hsum b small{font-size:11px;font-weight:600;color:var(--muted);margin-left:2px}
+.hsum span{font-size:11.5px;color:var(--muted);font-weight:600}
+.hsum .ot b{color:#c2410c}
+.hcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.hcal .wh{font-size:11px;color:var(--muted);text-align:center;font-weight:700;padding:2px 0 3px}
+.hcal .c{border-radius:9px;background:#f1f5f9;padding:4px 1px 5px;text-align:center}
+.hcal .c.we{background:#fef2f2}
+.hcal .c.pad{background:transparent}
+.hcal .c .d{font-size:10.5px;color:var(--muted);line-height:1.3}
+.hcal .c .h{font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+.hcal .c.off .h{color:#cbd5e1;font-weight:500}
+.hnote{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:10px}
 .cbadge{background:#7c3aed;color:#fff;border-radius:99px;font-size:11.5px;padding:2px 8px;font-weight:700}
 
 /* 公告 */
@@ -408,6 +426,12 @@ body{
       <div id="patchList"></div>
     </div>
 
+    <div class="card" id="hrsCard">
+      <div class="chead"><h3 data-i18n="hrs.title">每月出勤時數</h3>
+        <select class="hsel hidden" id="hrsMonth"></select></div>
+      <div id="hrsBody"></div>
+    </div>
+
     <div class="card">
       <h3 data-i18n="hist.title">查詢紀錄</h3>
       <div class="qrow">
@@ -564,6 +588,10 @@ const I18N = {
     'rmd.title': '今日提醒事項', 'rmd.read': '已讀', 'rmd.popTitle': '超時提醒',
     'rmd.popTime': '預定時間　{time}', 'rmd.more': '尚有 {n} 則提醒', 'rmd.ok': '我知道了',
     'today.title': '今日打卡紀錄', 'today.empty': '今天還沒有打卡紀錄', 'unit.m': '{d} 公尺',
+    'hrs.title': '每月出勤時數', 'hrs.days': '出勤天數', 'hrs.total': '出勤總時數', 'hrs.ot': '總加班時數',
+    'hrs.uDay': '天', 'hrs.uHr': '小時', 'hrs.month': '{y} 年 {m} 月',
+    'hrs.none': '人資尚未公布出勤時數，薪資結算後會公布在這裡。', 'hrs.loading': '載入中…', 'hrs.fail': '載入失敗：{msg}',
+    'hrs.note': '人資於薪資結算後公布（{at}）。空白「—」代表當天沒有出勤時數；如有疑問請洽人資。',
     'hist.title': '查詢紀錄', 'hist.from': '起', 'hist.to': '迄', 'hist.thisMonth': '本月', 'hist.lastMonth': '上月',
     'hist.7d': '近 7 天', 'hist.30d': '近 30 天', 'hist.go': '查　詢',
     'hist.hint': '選好日期後按「查詢」', 'hist.loading': '查詢中…', 'hist.none': '這段期間沒有打卡紀錄',
@@ -655,6 +683,10 @@ const I18N = {
     'rmd.title': 'Nhắc nhở hôm nay', 'rmd.read': 'Đã xem', 'rmd.popTitle': 'Nhắc nhở quá giờ',
     'rmd.popTime': 'Thời gian: {time}', 'rmd.more': 'Còn {n} nhắc nhở', 'rmd.ok': 'Tôi đã hiểu',
     'today.title': 'Chấm công hôm nay', 'today.empty': 'Hôm nay chưa có dữ liệu chấm công', 'unit.m': '{d} mét',
+    'hrs.title': 'Giờ công hằng tháng', 'hrs.days': 'Số ngày đi làm', 'hrs.total': 'Tổng giờ làm', 'hrs.ot': 'Tổng giờ tăng ca',
+    'hrs.uDay': 'ngày', 'hrs.uHr': 'giờ', 'hrs.month': 'Tháng {m}/{y}',
+    'hrs.none': 'Phòng nhân sự chưa công bố giờ công. Dữ liệu sẽ hiển thị tại đây sau khi tính lương.', 'hrs.loading': 'Đang tải…', 'hrs.fail': 'Tải thất bại: {msg}',
+    'hrs.note': 'Phòng nhân sự công bố sau khi tính lương ({at}). “—” nghĩa là ngày đó không có giờ công. Nếu có thắc mắc, vui lòng liên hệ phòng nhân sự.',
     'hist.title': 'Tra cứu lịch sử', 'hist.from': 'Từ', 'hist.to': 'Đến', 'hist.thisMonth': 'Tháng này', 'hist.lastMonth': 'Tháng trước',
     'hist.7d': '7 ngày', 'hist.30d': '30 ngày', 'hist.go': 'Tra cứu',
     'hist.hint': 'Chọn ngày rồi nhấn “Tra cứu”', 'hist.loading': 'Đang tra cứu…', 'hist.none': 'Không có dữ liệu chấm công trong khoảng thời gian này',
@@ -746,6 +778,10 @@ const I18N = {
     'rmd.title': 'Today’s reminders', 'rmd.read': 'Read', 'rmd.popTitle': 'Overtime reminder',
     'rmd.popTime': 'Scheduled: {time}', 'rmd.more': '{n} more reminder(s)', 'rmd.ok': 'Got it',
     'today.title': 'Today’s records', 'today.empty': 'No records yet today', 'unit.m': '{d} m',
+    'hrs.title': 'Monthly work hours', 'hrs.days': 'Days worked', 'hrs.total': 'Total hours', 'hrs.ot': 'Total overtime',
+    'hrs.uDay': 'days', 'hrs.uHr': 'hrs', 'hrs.month': '{mon} {y}',
+    'hrs.none': 'HR has not published work hours yet. They will appear here after payroll.', 'hrs.loading': 'Loading…', 'hrs.fail': 'Failed to load: {msg}',
+    'hrs.note': 'Published by HR after payroll ({at}). “—” means no work hours that day. Please contact HR if you have questions.',
     'hist.title': 'Attendance history', 'hist.from': 'From', 'hist.to': 'To', 'hist.thisMonth': 'This month', 'hist.lastMonth': 'Last month',
     'hist.7d': '7 days', 'hist.30d': '30 days', 'hist.go': 'Search',
     'hist.hint': 'Pick a date range, then tap “Search”', 'hist.loading': 'Searching…', 'hist.none': 'No records in this period',
@@ -838,7 +874,8 @@ let reminders = [];       // 今日超時提醒名單
 let firedIds = {};        // 這次開啟已經跳過的提醒，避免重複彈窗
 let rmdQueue = [];        // 同時到期時排隊顯示
 let rmdShowing = null;
-let histResult = null;    // 最後一次查詢結果，切換語言時重畫
+let histResult = null;
+let hoursInfo = null;     // hoursMine 回傳（只有本人資料）    // 最後一次查詢結果，切換語言時重畫
 let approval = { isApprover: false, pending: 0 };
 let patchInfo = null;     // patchMine 回傳
 let pendingRows = [];     // 待我簽核
@@ -898,7 +935,7 @@ function rerenderAll() {
   drawAnnouncements();
   if (histResult) drawHistory(histResult);
   else $('histList').innerHTML = '<div class="empty">' + esc(t('hist.hint')) + '</div>';
-  if (auth) { drawPatches(); drawPending(); }
+  if (auth) { drawPatches(); drawPending(); drawHours(); }
   if (rmdShowing) paintReminder(rmdShowing);
   if (pendingType) paintConfirm(pendingType);
   if (decideTarget) paintDecide(decideTarget);
@@ -951,7 +988,7 @@ function longDate(n) {
    Google Apps Script 回應時間落差很大（實測 2～16 秒），所以：
    ・每個請求都有逾時，不會無限轉圈
    ・「讀取」類請求遇到斷線、逾時、系統忙碌會自動重試；打卡、送單這類「寫入」絕不自動重送，避免重複 */
-const RETRY_ACTIONS = ['today', 'history', 'patchMine', 'patchPending', 'config', 'ackReminder'];
+const RETRY_ACTIONS = ['today', 'history', 'patchMine', 'patchPending', 'config', 'ackReminder', 'hoursMine'];
 
 function netErr(code, params) {
   const e = new Error(t('err.' + code, params));
@@ -1504,6 +1541,61 @@ function drawHistory(r) {
   $('histInfo').classList.remove('hidden');
 }
 
+/* ═══════════ 每月出勤時數（人資薪資結算後匯入；後端只回傳本人資料） ═══════════ */
+
+async function loadHours(month) {
+  if (!auth) return;
+  const who = auth.empId;
+  if (!hoursInfo) $('hrsBody').innerHTML = '<div class="empty">' + esc(t('hrs.loading')) + '</div>';
+  $('hrsMonth').disabled = true;
+  try {
+    const r = await api('hoursMine', authBody(month ? { month: month } : {}));
+    if (!auth || auth.empId !== who) return;      // 載入途中換人登入
+    hoursInfo = r;
+  } catch (e) {
+    if (isAuthErr(e)) return logout();
+    if (!hoursInfo) { $('hrsBody').innerHTML = '<div class="empty">' + esc(t('hrs.fail', { msg: errText(e) })) + '</div>'; return; }
+    toast(t('hrs.fail', { msg: errText(e) }), 'bad');
+  } finally {
+    $('hrsMonth').disabled = false;
+  }
+  drawHours();
+}
+
+function monthLabel(ym) {
+  const [y, m] = String(ym).split('-').map(Number);
+  return t('hrs.month', { y: y, m: m, mon: MON_EN[m - 1] });
+}
+
+function drawHours() {
+  const sel = $('hrsMonth'), box = $('hrsBody');
+  if (!hoursInfo) { sel.classList.add('hidden'); box.innerHTML = '<div class="empty">' + esc(t('hrs.loading')) + '</div>'; return; }
+  const r = hoursInfo;
+  sel.innerHTML = r.months.map(m => '<option value="' + esc(m) + '">' + esc(monthLabel(m)) + '</option>').join('');
+  sel.value = r.month;
+  sel.classList.toggle('hidden', !r.months.length);
+  if (!r.data) { box.innerHTML = '<div class="empty">' + esc(t('hrs.none')) + '</div>'; return; }
+
+  const d = r.data, num = v => String(Math.round((Number(v) || 0) * 100) / 100);
+  const [y, m] = r.month.split('-').map(Number);
+  const first = new Date(y, m - 1, 1).getDay();
+  let cal = WD_SHORT[lang].map(w => '<div class="wh">' + esc(w) + '</div>').join('');
+  for (let i = 0; i < first; i++) cal += '<div class="c pad"></div>';
+  d.days.forEach((h, i) => {
+    const wi = (first + i) % 7, off = h == null || h === 0;
+    cal += '<div class="c' + (wi === 0 || wi === 6 ? ' we' : '') + (off ? ' off' : '') + '">' +
+      '<div class="d">' + (i + 1) + '</div><div class="h">' + (off ? '—' : num(h)) + '</div></div>';
+  });
+  box.innerHTML =
+    '<div class="hsum">' +
+      '<div><b>' + d.workDays + '<small>' + esc(t('hrs.uDay')) + '</small></b><span>' + esc(t('hrs.days')) + '</span></div>' +
+      '<div><b>' + num(d.total) + '<small>' + esc(t('hrs.uHr')) + '</small></b><span>' + esc(t('hrs.total')) + '</span></div>' +
+      '<div class="ot"><b>' + num(d.ot) + '<small>' + esc(t('hrs.uHr')) + '</small></b><span>' + esc(t('hrs.ot')) + '</span></div>' +
+    '</div>' +
+    '<div class="hcal">' + cal + '</div>' +
+    '<div class="hnote">' + esc(t('hrs.note', { at: d.importedAt })) + '</div>';
+}
+
 /* ═══════════ 忘刷卡補卡 ═══════════ */
 
 async function loadPatches() {
@@ -1730,7 +1822,8 @@ function logout() {
   localStorage.removeItem(LS); sessionStorage.removeItem(LS); localStorage.removeItem(LS_HOME);
   if (pendingType) closeConfirm();
   ['patchSheet', 'decideSheet'].forEach(id => { $(id).classList.remove('on'); $(id).classList.add('hidden'); });
-  auth = null; todayRows = []; histResult = null;
+  auth = null; todayRows = []; histResult = null; hoursInfo = null;
+  $('hrsMonth').classList.add('hidden'); $('hrsBody').innerHTML = '';
   reminders = []; firedIds = {}; rmdQueue = []; rmdShowing = null; announcements = [];
   approval = { isApprover: false, pending: 0 }; patchInfo = null; pendingRows = []; decideTarget = null;
   $('rmdCard').classList.add('hidden');
@@ -1802,7 +1895,9 @@ function enterMain(r) {
   approval = r.approval || { isApprover: false, pending: 0 };
   patchInfo = null; pendingRows = [];
   drawToday([]); setReminders([]); setAnnouncements([]); drawPatches();
+  hoursInfo = null; drawHours();
   applyHome(r);
+  setTimeout(() => loadHours(), 1200);   // 晚一點再抓，先讓首頁資料回來
   startWatch();
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if (!standalone && !localStorage.getItem(LS_BANNER)) $('installBanner').classList.remove('hidden');
@@ -1829,6 +1924,7 @@ async function boot() {
   $('rOk').onclick = ackReminder;
 
   $('patchNew').onclick = openPatchForm;
+  $('hrsMonth').onchange = () => loadHours($('hrsMonth').value);
   $('pfCancel').onclick = () => closeOvl('patchSheet');
   $('pfSend').onclick = submitPatch;
   $('pfDate').addEventListener('change', updateOverWarn);

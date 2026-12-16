@@ -182,6 +182,11 @@ td.num{text-align:right}
 .pst.withdrawn,.pst.voided{background:#1e293b;color:#94a3b8}
 td .sub{font-size:11px;color:var(--muted);margin-top:3px;white-space:normal;line-height:1.5}
 td .sub.bad{color:#fca5a5}
+tr.hbad td{background:#2a1420}
+.hstat{font-size:11px;padding:3px 9px;border-radius:99px;font-weight:700}
+.hstat.ok{background:#0d3b26;color:#4ade80} .hstat.warn{background:#3a2410;color:#fbbf24}
+.hstat.bad{background:#33202a;color:#fca5a5}
+#hMonth{color-scheme:dark}
 td.wrap{white-space:normal;min-width:150px;max-width:260px;line-height:1.5}
 .overx{color:#f87171;font-weight:700}
 .tohr{font-size:11px;color:#c4b5fd;background:#2e1065;padding:2px 8px;border-radius:99px;white-space:nowrap}
@@ -344,6 +349,7 @@ body.tv .p .nm{font-size:17px}
     <button class="tab" data-v="emp">員工管理</button>
     <button class="tab" data-v="patch">補卡簽核<span class="tabcnt hidden" id="patchTabCnt">0</span></button>
     <button class="tab" data-v="ann">公告</button>
+    <button class="tab" data-v="hours">出勤時數</button>
     <button class="tab" data-v="export">匯出報表</button>
   </div>
 
@@ -478,6 +484,55 @@ body.tv .p .nm{font-size:17px}
       <div class="info" style="margin:14px 0 0">
         公告只要打中文，越南文與英文由系統自動翻譯（和超時提醒同一套）；需要精準用字時，可在新增／編輯視窗自行填寫譯文。<br>
         勾選「需要員工按我已閱讀」才會統計已讀；未勾選的公告只是顯示，不會要求員工回覆。
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── 出勤時數 ─── -->
+  <div id="viewHours" class="hidden">
+    <div class="panel">
+      <h2>匯入月出勤時數</h2>
+      <div class="filters">
+        <label class="primary" for="hFile" style="cursor:pointer">選擇 Excel 檔</label>
+        <input type="file" id="hFile" accept=".xlsx,.xls,.xlsm" class="hidden">
+        <span class="live" id="hFileName">尚未選擇檔案</span>
+        <label class="live push">月份</label><input class="txt" type="month" id="hMonth">
+        <button class="chipbtn" id="hClear" disabled>清除</button>
+        <button class="primary" id="hImport" disabled>確認匯入</button>
+      </div>
+      <div id="hErr" class="err hidden"></div>
+      <div id="hMsg" class="info hidden"></div>
+      <div class="tblwrap hidden" id="hPrevWrap">
+        <table>
+          <thead><tr><th>工號</th><th>姓名</th><th>部門</th><th class="num">出勤天數</th>
+            <th class="num">出勤總時數</th><th class="num">總加班時數</th><th>比對</th></tr></thead>
+          <tbody id="hPrev"></tbody>
+        </table>
+      </div>
+      <div class="info" style="margin:14px 0 0">
+        格式：薪資計算系統匯出的「薪資統計總表」— 第 1 列標題含月份（例如 2026-11），表頭有「工號、姓名、部門、11/1 星期日…、總加班時數」。<br>
+        選檔後先在這裡預覽，確認無誤再按「確認匯入」；匯入後員工<b>立即</b>可在打卡 App 看到<b>自己</b>的資料。同一個月份重新匯入會<b>整月覆蓋</b>。<br>
+        「出勤天數／出勤總時數」由每日工時加總；「總加班時數」照 Excel 原值顯示，系統不重算。
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>已匯入月份 <span id="hCnt"></span></h2>
+      <div class="tblwrap">
+        <table>
+          <thead><tr><th>月份</th><th class="num">人數</th><th>打卡系統找不到的工號</th><th>匯入時間</th><th>來源檔</th><th>操作</th></tr></thead>
+          <tbody id="hList"></tbody>
+        </table>
+      </div>
+      <div id="hViewBox" class="hidden" style="margin-top:16px">
+        <h2 id="hViewTitle"></h2>
+        <div class="tblwrap">
+          <table>
+            <thead><tr><th>工號</th><th>姓名</th><th>部門</th><th class="num">出勤天數</th>
+              <th class="num">出勤總時數</th><th class="num">總加班時數</th><th>比對</th></tr></thead>
+            <tbody id="hView"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -676,7 +731,7 @@ const PST = { '待審': 'pending', '核准': 'approved', '駁回': 'rejected', '
 /* Google Apps Script 回應時間落差大（實測 2～16 秒）：每個請求都有逾時；
    「讀取」類遇到斷線、逾時、系統忙碌自動重試，「寫入」類（存檔、簽核、作廢…）絕不自動重送 */
 const RETRY_ACTIONS = ['board', 'empList', 'adminPatchList', 'adminDeptList', 'adminDay', 'export',
-                       'adminAnnList', 'adminAnnReaders'];
+                       'adminAnnList', 'adminAnnReaders', 'adminHoursList', 'adminHoursMonth'];
 
 async function apiOnce(action, body, ms) {
   const ctl = new AbortController();
@@ -743,6 +798,7 @@ function switchTab(v) {
   $('viewPatch').classList.toggle('hidden', v !== 'patch');
   $('viewAnn').classList.toggle('hidden', v !== 'ann');
   $('viewExport').classList.toggle('hidden', v !== 'export');
+  $('viewHours').classList.toggle('hidden', v !== 'hours');
   // 自動更新只在看板頁跑，避免打斷編輯
   const onBoard = v === 'board';
   ['liveBox', 'autoBtn', 'refreshBtn', 'dateNav'].forEach(id => $(id).classList.toggle('hidden', !onBoard));
@@ -751,6 +807,10 @@ function switchTab(v) {
   if (v === 'emp' && !emps.length) loadEmps();
   if (v === 'patch') { loadPatchList(); if (!deptData) loadDepts(); }
   if (v === 'ann') loadAnns();
+  if (v === 'hours') {
+    loadHrsList();
+    if (!emps.length) loadEmps().then(() => { if (hrsParsed) drawHrsPreview(); });   // 比對工號要用員工名冊
+  }
 }
 
 /* ════════ 即時看板 ════════ */
@@ -1587,7 +1647,7 @@ function enter() {
 function logout(msg) {
   clearInterval(timer);
   token = null; data = null; emps = []; exResult = null; boardDate = '';
-  patchData = null; deptData = null; annData = null; closePM(); closeA(); closeAnn(); closeReaders();
+  patchData = null; deptData = null; annData = null; hrsParsed = null; hrsList = null; clearHrsFile(); closePM(); closeA(); closeAnn(); closeReaders();
   localStorage.removeItem(LS);
   $('app').classList.add('hidden');
   $('login').classList.remove('hidden');
@@ -1595,7 +1655,297 @@ function logout(msg) {
   $('loginErr').textContent = msg || '';
 }
 
+/* ════════ 出勤時數（薪資結算後匯入，員工端只看得到自己） ════════ */
+let hrsParsed = null;   // 解析好、尚未匯入的 Excel：{ month, rows, warns, errs, file }
+let hrsList = null;     // 已匯入的月份
+let xlsxLoading = null;
+
+/** 需要時才載入 SheetJS（只有人資匯入會用到，不拖慢看板） */
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve();
+  if (!xlsxLoading) {
+    xlsxLoading = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+      s.onload = resolve;
+      s.onerror = () => { xlsxLoading = null; s.remove(); reject(new Error('無法載入 Excel 解析元件，請確認網路後再試')); };
+      document.head.appendChild(s);
+    });
+  }
+  return xlsxLoading;
+}
+
+const daysIn = ym => { const [y, m] = ym.split('-').map(Number); return new Date(y, m, 0).getDate(); };
+const hnum = v => Math.round(v * 100) / 100;
+
+/** 從標題或檔名找月份 → 'yyyy-MM' */
+function guessMonth(texts, fileName) {
+  for (const t of texts) {
+    const m = String(t || '').match(/(20\d{2})\s*[-\/.年]\s*(\d{1,2})(?!\d)/);
+    if (m && +m[2] >= 1 && +m[2] <= 12) return m[1] + '-' + pad(+m[2]);
+  }
+  const f = String(fileName || '');
+  let m = f.match(/(20\d{2})\D?(\d{1,2})\s*月/) || f.match(/(20\d{2})[-_.](\d{1,2})(?!\d)/);
+  if (m && +m[2] >= 1 && +m[2] <= 12) return m[1] + '-' + pad(+m[2]);
+  m = f.match(/(\d{1,2})\s*月/);
+  if (m && +m[1] >= 1 && +m[1] <= 12) {
+    const n = new Date();
+    const y = +m[1] > n.getMonth() + 1 ? n.getFullYear() - 1 : n.getFullYear();   // 比本月晚＝去年
+    return y + '-' + pad(+m[1]);
+  }
+  return '';
+}
+
+/** 把工作表（二維陣列）解析成每人一列。找不到格式時 errs 會有說明 */
+function parseHoursAoa(aoa, fileName) {
+  const out = { month: '', rows: [], warns: [], errs: [], dayCols: [] };
+  const norm = v => String(v == null ? '' : v).replace(/\s+/g, '');
+  const hi = aoa.slice(0, 15).findIndex(r => (r || []).some(c => norm(c) === '工號'));
+  if (hi < 0) { out.errs.push('找不到「工號」表頭，請確認是薪資統計總表的格式'); return out; }
+  const head = aoa[hi].map(norm);
+  const col = name => head.findIndex(h => h === name);
+  const cId = col('工號'), cName = col('姓名'), cDept = col('部門');
+  const cOt = head.findIndex(h => /加班/.test(h));
+  if (cOt < 0) out.warns.push('找不到「總加班時數」欄，員工端的總加班會顯示 0');
+
+  // 日期欄：「11/1 星期日」或 Excel 日期
+  const days = [];
+  aoa[hi].forEach((h, i) => {
+    let mo = 0, d = 0;
+    if (h instanceof Date) { mo = h.getMonth() + 1; d = h.getDate(); }
+    else { const m = String(h || '').trim().match(/^(\d{1,2})\s*\/\s*(\d{1,2})(?!\d)/); if (m) { mo = +m[1]; d = +m[2]; } }
+    if (mo && d) days.push({ i, mo, d });
+  });
+  if (!days.length) { out.errs.push('表頭找不到日期欄（例如「11/1 星期日」）'); return out; }
+
+  out.month = guessMonth(aoa.slice(0, hi).flat(), fileName);
+  const mos = [...new Set(days.map(x => x.mo))];
+  if (mos.length > 1) out.warns.push('日期欄跨了不同月份（' + mos.join('、') + ' 月），只會取與所選月份相同的日期');
+  if (!out.month) {
+    out.warns.push('標題與檔名都找不到年份月份，請在右上角手動選擇月份');
+  } else if (+out.month.slice(5) !== mos[0]) {
+    out.warns.push('標題月份（' + out.month + '）與日期欄（' + mos[0] + ' 月）不一致，請確認右上角的月份');
+  }
+  out.dayCols = days;
+
+  const seen = {};
+  for (let r = hi + 1; r < aoa.length; r++) {
+    const row = aoa[r] || [];
+    const id = String(row[cId] == null ? '' : row[cId]).trim().toUpperCase();
+    const name = cName >= 0 ? String(row[cName] == null ? '' : row[cName]).trim() : '';
+    if (!id || /合計|總計|小計/.test(id + name)) continue;
+    if (seen[id]) out.errs.push('工號重複：' + id + '（第 ' + seen[id] + ' 列與第 ' + (r + 1) + ' 列）');
+    seen[id] = r + 1;
+    const cells = {};
+    days.forEach(x => {
+      const v = row[x.i];
+      let h = null;
+      if (typeof v === 'number') h = v;
+      else if (String(v == null ? '' : v).trim() !== '') {
+        const n = Number(String(v).trim());
+        if (isFinite(n)) h = n;
+        else out.warns.push(id + ' ' + name + '　' + x.mo + '/' + x.d + '「' + String(v).trim() + '」不是數字，視為空白');
+      }
+      if (h != null && (h < 0 || h > 24)) out.warns.push(id + ' ' + name + '　' + x.mo + '/' + x.d + ' 工時 ' + h + ' 小時，請確認');
+      cells[x.mo + '/' + x.d] = h;
+    });
+    let ot = cOt >= 0 ? row[cOt] : '';
+    ot = (ot === '' || ot == null) ? null : Number(ot);
+    if (ot != null && !isFinite(ot)) { out.warns.push(id + ' ' + name + ' 總加班時數「' + row[cOt] + '」不是數字，視為 0'); ot = null; }
+    out.rows.push({ empId: id, name, dept: cDept >= 0 ? String(row[cDept] == null ? '' : row[cDept]).trim() : '', cells, ot });
+  }
+  if (!out.rows.length) out.errs.push('表頭下面沒有任何員工資料');
+  return out;
+}
+
+/** 依所選月份把 cells 轉成「第 1～N 日」陣列，並算出勤天數、總時數 */
+function hrsRowsFor(month) {
+  const [, mo] = month.split('-').map(Number), nd = daysIn(month);
+  return hrsParsed.rows.map(r => {
+    const days = [];
+    let wd = 0, tot = 0;
+    for (let d = 1; d <= nd; d++) {
+      const h = r.cells[mo + '/' + d];
+      days.push(h == null ? null : hnum(h));
+      if (h != null && h > 0) { wd++; tot += h; }
+    }
+    return { empId: r.empId, name: r.name, dept: r.dept, days, ot: r.ot, workDays: wd, total: hnum(tot) };
+  });
+}
+
+function knownEmp(id) {
+  return emps.find(e => e.empId.toUpperCase() === String(id).toUpperCase());
+}
+
+function hrsRowHtml(x) {
+  const e = emps.length ? knownEmp(x.empId) : null;
+  let st;
+  if (!emps.length) st = '<span class="sub">—</span>';
+  else if (!e) st = '<span class="hstat bad">打卡系統找不到此工號</span>';
+  else if (e.name !== x.name) st = '<span class="hstat warn">姓名不同（系統：' + esc(e.name) + '）</span>';
+  else st = '<span class="hstat ok">✓</span>';
+  return '<tr class="' + (emps.length && !e ? 'hbad' : '') + '"><td>' + esc(x.empId) + '</td><td>' + esc(x.name) + '</td><td>' + esc(x.dept) + '</td>' +
+    '<td class="num">' + x.workDays + '</td><td class="num">' + x.total + '</td>' +
+    '<td class="num">' + (x.ot == null ? '0' : hnum(x.ot)) + '</td><td>' + st + '</td></tr>';
+}
+
+function clearHrsFile() {
+  hrsParsed = null;
+  $('hFile').value = '';
+  $('hFileName').textContent = '尚未選擇檔案';
+  $('hMonth').value = '';
+  ['hErr', 'hMsg', 'hPrevWrap'].forEach(id => $(id).classList.add('hidden'));
+  $('hImport').disabled = true; $('hClear').disabled = true;
+}
+
+async function onHrsFile() {
+  const f = $('hFile').files[0];
+  if (!f) return;
+  clearHrsFile();
+  $('hFileName').textContent = f.name + '　解析中…';
+  try {
+    await loadXLSX();
+    const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
+    // 找第一個有「工號」表頭的工作表
+    let parsed = null;
+    for (const n of wb.SheetNames) {
+      const aoa = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '', raw: true });
+      const p = parseHoursAoa(aoa, f.name);
+      if (!parsed || (!p.errs.length && parsed.errs.length)) parsed = Object.assign(p, { sheet: n });
+      if (!p.errs.length) break;
+    }
+    hrsParsed = Object.assign(parsed, { file: f.name });
+  } catch (e) {
+    $('hFileName').textContent = f.name;
+    $('hErr').textContent = '讀取失敗：' + e.message;
+    $('hErr').classList.remove('hidden');
+    $('hClear').disabled = false;
+    return;
+  }
+  $('hFileName').textContent = f.name + '（工作表「' + hrsParsed.sheet + '」）';
+  $('hMonth').value = hrsParsed.month;
+  $('hClear').disabled = false;
+  drawHrsPreview();
+}
+
+function drawHrsPreview() {
+  const p = hrsParsed;
+  if (!p) return;
+  const errs = p.errs.slice();
+  const month = $('hMonth').value;
+  if (!month && !errs.length) errs.push('請在右上角選擇要匯入的月份');
+  $('hErr').innerHTML = errs.map(esc).join('<br>');
+  $('hErr').classList.toggle('hidden', !errs.length);
+
+  if (!p.rows.length || !month) {
+    $('hPrevWrap').classList.add('hidden'); $('hMsg').classList.add('hidden');
+    $('hImport').disabled = true;
+    return;
+  }
+  const rows = hrsRowsFor(month);
+  const unknown = emps.length ? rows.filter(x => !knownEmp(x.empId)).length : 0;
+  const [y, mo] = month.split('-').map(Number);
+  const used = p.dayCols.filter(x => x.mo === mo).length;
+  const had = hrsList && hrsList.find(m => m.month === month);
+  const warns = p.warns.slice(0, 12);
+  if (p.warns.length > 12) warns.push('…另有 ' + (p.warns.length - 12) + ' 則提醒');
+  $('hMsg').innerHTML =
+    '<b>' + y + ' 年 ' + mo + ' 月</b>　共 <b>' + rows.length + '</b> 人　・　讀到 ' + used + ' 個日期欄（本月 ' + daysIn(month) + ' 天）' +
+    (unknown ? '　・　<span style="color:#fca5a5">' + unknown + ' 人在打卡系統找不到工號（仍可匯入，但對方無法登入查看）</span>' : '') +
+    (had ? '<br><span style="color:#fbbf24">⚠ 這個月份已經匯入過（' + had.count + ' 人，' + esc(had.importedAt) + '），確認匯入會整月覆蓋。</span>' : '') +
+    (warns.length ? '<br>' + warns.map(w => '・' + esc(w)).join('<br>') : '');
+  $('hMsg').classList.remove('hidden');
+  $('hPrev').innerHTML = rows.map(hrsRowHtml).join('');
+  $('hPrevWrap').classList.remove('hidden');
+  $('hImport').disabled = !!errs.length || !used;
+}
+
+async function importHrs() {
+  const month = $('hMonth').value;
+  if (!hrsParsed || !month) return;
+  const rows = hrsRowsFor(month);
+  const had = hrsList && hrsList.find(m => m.month === month);
+  const [y, mo] = month.split('-').map(Number);
+  if (!confirm((had ? '⚠ ' + y + ' 年 ' + mo + ' 月已經有 ' + had.count + ' 人的資料，將整月覆蓋。\n\n' : '') +
+               '確定匯入 ' + y + ' 年 ' + mo + ' 月出勤時數，共 ' + rows.length + ' 人？\n匯入後員工立即可在 App 查看自己的資料。')) return;
+  $('hImport').disabled = true;
+  $('hImport').textContent = '匯入中…';
+  try {
+    const r = await api('adminHoursImport', {
+      month, file: hrsParsed.file, replace: !!had,
+      rows: rows.map(x => ({ empId: x.empId, name: x.name, dept: x.dept, days: x.days, ot: x.ot }))
+    }, { timeout: 90000 });
+    toast('✓ 已匯入 ' + r.month + '，共 ' + r.count + ' 人' + (r.replaced ? '（覆蓋原本 ' + r.replaced + ' 人）' : ''));
+    clearHrsFile();
+    loadHrsList();
+  } catch (e) {
+    if (/失效|密碼/.test(e.message)) return logout(e.message);
+    $('hErr').textContent = '匯入失敗：' + e.message + (e.net ? '（網路逾時時，請先重新整理「已匯入月份」確認是否已寫入）' : '');
+    $('hErr').classList.remove('hidden');
+    $('hImport').disabled = false;
+  } finally {
+    $('hImport').textContent = '確認匯入';
+  }
+}
+
+async function loadHrsList() {
+  $('hList').innerHTML = '<tr><td colspan="6" class="empty">載入中…</td></tr>';
+  try {
+    hrsList = (await api('adminHoursList')).rows;
+  } catch (e) {
+    if (/失效|密碼/.test(e.message)) return logout(e.message);
+    $('hList').innerHTML = '<tr><td colspan="6" class="empty">載入失敗：' + esc(e.message) + '</td></tr>';
+    return;
+  }
+  $('hCnt').textContent = hrsList.length ? '共 ' + hrsList.length + ' 個月份' : '';
+  $('hList').innerHTML = hrsList.length ? hrsList.map(m => {
+    const [y, mo] = m.month.split('-').map(Number);
+    return '<tr><td><b>' + y + ' 年 ' + mo + ' 月</b></td><td class="num">' + m.count + '</td>' +
+      '<td class="wrap">' + (m.unknown.length ? '<span class="sub bad">' + m.unknown.length + ' 人：' +
+        esc(m.unknown.slice(0, 8).join('、')) + (m.unknown.length > 8 ? '…' : '') + '</span>' : '<span class="sub">無</span>') + '</td>' +
+      '<td>' + esc(m.importedAt) + '</td><td>' + esc(m.file) + '</td>' +
+      '<td><button class="mini" data-hv="' + m.month + '">檢視</button>' +
+      '<button class="mini danger" data-hd="' + m.month + '">刪除</button></td></tr>';
+  }).join('') : '<tr><td colspan="6" class="empty">還沒有匯入任何月份</td></tr>';
+  $('hList').querySelectorAll('[data-hv]').forEach(b => b.onclick = () => viewHrsMonth(b.dataset.hv));
+  $('hList').querySelectorAll('[data-hd]').forEach(b => b.onclick = () => deleteHrsMonth(b.dataset.hd));
+  if (hrsParsed) drawHrsPreview();   // 重新判斷「已匯入過」提示
+}
+
+async function viewHrsMonth(month) {
+  const [y, mo] = month.split('-').map(Number);
+  $('hViewTitle').textContent = y + ' 年 ' + mo + ' 月　員工看到的資料';
+  $('hView').innerHTML = '<tr><td colspan="7" class="empty">載入中…</td></tr>';
+  $('hViewBox').classList.remove('hidden');
+  try {
+    const r = await api('adminHoursMonth', { month });
+    $('hView').innerHTML = r.rows.length ? r.rows.map(hrsRowHtml).join('')
+      : '<tr><td colspan="7" class="empty">沒有資料</td></tr>';
+  } catch (e) {
+    if (/失效|密碼/.test(e.message)) return logout(e.message);
+    $('hView').innerHTML = '<tr><td colspan="7" class="empty">載入失敗：' + esc(e.message) + '</td></tr>';
+  }
+}
+
+async function deleteHrsMonth(month) {
+  const [y, mo] = month.split('-').map(Number);
+  if (!confirm('確定刪除 ' + y + ' 年 ' + mo + ' 月的出勤時數？\n刪除後員工就看不到這個月份（可重新匯入）。')) return;
+  try {
+    const r = await api('adminHoursDelete', { month });
+    toast('已刪除 ' + r.month + '（' + r.count + ' 人）');
+    $('hViewBox').classList.add('hidden');
+    loadHrsList();
+  } catch (e) {
+    if (/失效|密碼/.test(e.message)) return logout(e.message);
+    toast('刪除失敗：' + e.message, 'bad');
+  }
+}
+
 /* ════════ 綁定 ════════ */
+$('hFile').onchange = onHrsFile;
+$('hMonth').onchange = drawHrsPreview;
+$('hClear').onclick = clearHrsFile;
+$('hImport').onclick = importHrs;
 $('loginBtn').onclick = login;
 $('pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
 $('refreshBtn').onclick = () => load();
