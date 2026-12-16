@@ -29,6 +29,29 @@ body{
 }
 .wrap{max-width:460px;margin:0 auto}
 .hidden{display:none !important}
+/* 底部分頁列（登入後才出現） */
+body.has-nav{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body.has-nav #toast{bottom:calc(84px + env(safe-area-inset-bottom));opacity:0;visibility:hidden;transform:translateY(16px);
+  transition:transform .25s,opacity .25s,visibility .25s}
+body.has-nav #toast.show{opacity:1;visibility:visible;transform:translateY(0)}
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:80;background:#fff;
+  border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(15,23,42,.08);
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+#tabbar .in{display:flex;width:100%;max-width:460px}
+#tabbar button{flex:1;border:0;background:0;font-family:inherit;color:#94a3b8;padding:6px 2px 4px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;position:relative;
+  font-size:11.5px;font-weight:600;letter-spacing:.3px;line-height:1.25}
+#tabbar button svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round}
+#tabbar button.on{color:var(--brand)}
+#tabbar button.on::before{content:'';position:absolute;top:-7px;left:28%;right:28%;height:3px;
+  border-radius:0 0 3px 3px;background:var(--brand)}
+#tabbar .tb-badge{position:absolute;top:1px;left:calc(50% + 7px);min-width:17px;height:17px;padding:0 5px;
+  border-radius:99px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:700;line-height:17px}
+/* 非打卡分頁的白色大標 */
+.phead{color:#fff;margin:6px 2px 20px}
+.phead b{display:block;font-size:26px;font-weight:700;letter-spacing:1px}
+.phead span{display:block;font-size:13px;color:#94a3b8;margin-top:5px}
 
 /* 頂部 */
 .top{display:flex;align-items:center;justify-content:space-between;color:#fff;margin-bottom:14px}
@@ -240,8 +263,22 @@ body{
 .chead h3{margin:0}
 .chead .qgo{margin-left:auto}
 /* 每月出勤時數 */
-.hsel{margin-left:auto;padding:7px 9px;font-size:13.5px;font-family:inherit;font-weight:600;border:1.5px solid var(--line);
-  border-radius:9px;background:#f8fafc;color:var(--ink);max-width:60%}
+.hnav{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.hnav .harr{flex:none;width:40px;height:40px;border-radius:11px;border:1.5px solid var(--line);background:#f8fafc;
+  color:var(--ink);font-size:18px;font-family:inherit;cursor:pointer}
+.hnav .harr:disabled{opacity:.3}
+.hsel{flex:1;min-width:0;height:40px;padding:0 10px;font-size:16px;font-family:inherit;font-weight:700;text-align:center;
+  border:1.5px solid var(--line);border-radius:11px;background:#f8fafc;color:var(--ink)}
+.hview{display:flex;background:#f1f5f9;border-radius:10px;padding:3px;margin:2px 0 10px}
+.hview button{flex:1;border:0;background:0;border-radius:8px;padding:7px 4px;font-family:inherit;font-size:13px;
+  font-weight:600;color:var(--muted);cursor:pointer}
+.hview button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(15,23,42,.1)}
+.hlist .hr{display:flex;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);font-size:15px}
+.hlist .hr:last-child{border-bottom:0}
+.hlist .hr.we{background:#fef2f2;border-radius:8px}
+.hlist .hr .dl{color:var(--ink)}
+.hlist .hr .hv{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.hlist .hr.off .hv{color:#cbd5e1;font-weight:500}
 .hsum{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:11px}
 .hsum div{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:9px 4px;text-align:center}
 .hsum b{display:block;font-size:21px;font-variant-numeric:tabular-nums;line-height:1.2}
@@ -376,6 +413,7 @@ body{
       </div>
     </div>
 
+    <div class="page" id="pg-punch">
     <div class="clock">
       <div class="t" id="clockT">--:--<small id="clockS">:--</small></div>
       <div class="d" id="clockD">—</div>
@@ -426,14 +464,23 @@ body{
       <div id="patchList"></div>
     </div>
 
-    <div class="card" id="hrsCard">
-      <div class="chead"><h3 data-i18n="hrs.title">每月出勤時數</h3>
-        <select class="hsel hidden" id="hrsMonth"></select></div>
-      <div id="hrsBody"></div>
     </div>
 
+    <div class="page hidden" id="pg-hours">
+      <div class="phead"><b data-i18n="hrs.title">每月出勤時數</b><span data-i18n="hrs.sub">人資於薪資結算後公布</span></div>
+      <div class="card" id="hrsCard">
+        <div class="hnav hidden" id="hrsNav">
+          <button class="harr" id="hrsPrev" aria-label="prev">‹</button>
+          <select class="hsel" id="hrsMonth"></select>
+          <button class="harr" id="hrsNext" aria-label="next">›</button>
+        </div>
+        <div id="hrsBody"></div>
+      </div>
+    </div>
+
+    <div class="page hidden" id="pg-hist">
+    <div class="phead"><b data-i18n="hist.title">查詢紀錄</b><span data-i18n="hist.sub">查詢自己的打卡紀錄</span></div>
     <div class="card">
-      <h3 data-i18n="hist.title">查詢紀錄</h3>
       <div class="qrow">
         <label data-i18n="hist.from">起</label><input type="date" id="qFrom">
         <label data-i18n="hist.to">迄</label><input type="date" id="qTo">
@@ -450,8 +497,19 @@ body{
     </div>
 
     <div class="note" data-i18n="note.server">打卡時間以伺服器時間為準，手機時間不影響紀錄。</div>
+    </div>
   </div>
 </div>
+
+<!-- ══════════ 底部分頁列 ══════════ -->
+<nav id="tabbar" class="hidden"><div class="in">
+  <button data-pg="punch" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+    <span data-i18n="tab.punch">打卡</span><span class="tb-badge hidden" id="tbPunchCnt"></span></button>
+  <button data-pg="hours"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17.5h2"/></svg>
+    <span data-i18n="tab.hours">出勤時數</span></button>
+  <button data-pg="hist"><svg viewBox="0 0 24 24"><path d="M5 4.5h14M5 9.5h14M5 14.5h9M5 19.5h6"/><circle cx="18" cy="18" r="3"/><path d="M20.2 20.2 22 22"/></svg>
+    <span data-i18n="tab.hist">查詢紀錄</span></button>
+</div></nav>
 
 <!-- ══════════ 超時提醒 ══════════ -->
 <div id="remind" class="hidden">
@@ -588,6 +646,8 @@ const I18N = {
     'rmd.title': '今日提醒事項', 'rmd.read': '已讀', 'rmd.popTitle': '超時提醒',
     'rmd.popTime': '預定時間　{time}', 'rmd.more': '尚有 {n} 則提醒', 'rmd.ok': '我知道了',
     'today.title': '今日打卡紀錄', 'today.empty': '今天還沒有打卡紀錄', 'unit.m': '{d} 公尺',
+    'tab.punch': '打卡', 'tab.hours': '出勤時數', 'tab.hist': '查詢紀錄',
+    'hrs.sub': '人資於薪資結算後公布', 'hist.sub': '查詢自己的打卡紀錄', 'hrs.vCal': '月曆', 'hrs.vList': '每日清單',
     'hrs.title': '每月出勤時數', 'hrs.days': '出勤天數', 'hrs.total': '出勤總時數', 'hrs.ot': '總加班時數',
     'hrs.uDay': '天', 'hrs.uHr': '小時', 'hrs.month': '{y} 年 {m} 月',
     'hrs.none': '人資尚未公布出勤時數，薪資結算後會公布在這裡。', 'hrs.loading': '載入中…', 'hrs.fail': '載入失敗：{msg}',
@@ -683,6 +743,8 @@ const I18N = {
     'rmd.title': 'Nhắc nhở hôm nay', 'rmd.read': 'Đã xem', 'rmd.popTitle': 'Nhắc nhở quá giờ',
     'rmd.popTime': 'Thời gian: {time}', 'rmd.more': 'Còn {n} nhắc nhở', 'rmd.ok': 'Tôi đã hiểu',
     'today.title': 'Chấm công hôm nay', 'today.empty': 'Hôm nay chưa có dữ liệu chấm công', 'unit.m': '{d} mét',
+    'tab.punch': 'Chấm công', 'tab.hours': 'Giờ công', 'tab.hist': 'Lịch sử',
+    'hrs.sub': 'Phòng nhân sự công bố sau khi tính lương', 'hist.sub': 'Tra cứu lịch sử chấm công của bạn', 'hrs.vCal': 'Lịch', 'hrs.vList': 'Danh sách',
     'hrs.title': 'Giờ công hằng tháng', 'hrs.days': 'Số ngày đi làm', 'hrs.total': 'Tổng giờ làm', 'hrs.ot': 'Tổng giờ tăng ca',
     'hrs.uDay': 'ngày', 'hrs.uHr': 'giờ', 'hrs.month': 'Tháng {m}/{y}',
     'hrs.none': 'Phòng nhân sự chưa công bố giờ công. Dữ liệu sẽ hiển thị tại đây sau khi tính lương.', 'hrs.loading': 'Đang tải…', 'hrs.fail': 'Tải thất bại: {msg}',
@@ -778,6 +840,8 @@ const I18N = {
     'rmd.title': 'Today’s reminders', 'rmd.read': 'Read', 'rmd.popTitle': 'Overtime reminder',
     'rmd.popTime': 'Scheduled: {time}', 'rmd.more': '{n} more reminder(s)', 'rmd.ok': 'Got it',
     'today.title': 'Today’s records', 'today.empty': 'No records yet today', 'unit.m': '{d} m',
+    'tab.punch': 'Clock', 'tab.hours': 'Hours', 'tab.hist': 'History',
+    'hrs.sub': 'Published by HR after payroll', 'hist.sub': 'Look up your own punch records', 'hrs.vCal': 'Calendar', 'hrs.vList': 'Daily list',
     'hrs.title': 'Monthly work hours', 'hrs.days': 'Days worked', 'hrs.total': 'Total hours', 'hrs.ot': 'Total overtime',
     'hrs.uDay': 'days', 'hrs.uHr': 'hrs', 'hrs.month': '{mon} {y}',
     'hrs.none': 'HR has not published work hours yet. They will appear here after payroll.', 'hrs.loading': 'Loading…', 'hrs.fail': 'Failed to load: {msg}',
@@ -1547,7 +1611,7 @@ async function loadHours(month) {
   if (!auth) return;
   const who = auth.empId;
   if (!hoursInfo) $('hrsBody').innerHTML = '<div class="empty">' + esc(t('hrs.loading')) + '</div>';
-  $('hrsMonth').disabled = true;
+  $('hrsMonth').disabled = true; $('hrsPrev').disabled = true; $('hrsNext').disabled = true;
   try {
     const r = await api('hoursMine', authBody(month ? { month: month } : {}));
     if (!auth || auth.empId !== who) return;      // 載入途中換人登入
@@ -1567,33 +1631,78 @@ function monthLabel(ym) {
   return t('hrs.month', { y: y, m: m, mon: MON_EN[m - 1] });
 }
 
+const LS_HVIEW = 'gpsclock.hview';
+let hrsView = localStorage.getItem(LS_HVIEW) === 'list' ? 'list' : 'cal';
+
 function drawHours() {
   const sel = $('hrsMonth'), box = $('hrsBody');
-  if (!hoursInfo) { sel.classList.add('hidden'); box.innerHTML = '<div class="empty">' + esc(t('hrs.loading')) + '</div>'; return; }
+  if (!hoursInfo) { $('hrsNav').classList.add('hidden'); box.innerHTML = '<div class="empty">' + esc(t('hrs.loading')) + '</div>'; return; }
   const r = hoursInfo;
   sel.innerHTML = r.months.map(m => '<option value="' + esc(m) + '">' + esc(monthLabel(m)) + '</option>').join('');
   sel.value = r.month;
-  sel.classList.toggle('hidden', !r.months.length);
+  $('hrsNav').classList.toggle('hidden', !r.months.length);
+  const idx = r.months.indexOf(r.month);              // months 由新到舊
+  $('hrsPrev').disabled = idx < 0 || idx >= r.months.length - 1;
+  $('hrsNext').disabled = idx <= 0;
   if (!r.data) { box.innerHTML = '<div class="empty">' + esc(t('hrs.none')) + '</div>'; return; }
 
   const d = r.data, num = v => String(Math.round((Number(v) || 0) * 100) / 100);
   const [y, m] = r.month.split('-').map(Number);
   const first = new Date(y, m - 1, 1).getDay();
-  let cal = WD_SHORT[lang].map(w => '<div class="wh">' + esc(w) + '</div>').join('');
-  for (let i = 0; i < first; i++) cal += '<div class="c pad"></div>';
-  d.days.forEach((h, i) => {
-    const wi = (first + i) % 7, off = h == null || h === 0;
-    cal += '<div class="c' + (wi === 0 || wi === 6 ? ' we' : '') + (off ? ' off' : '') + '">' +
-      '<div class="d">' + (i + 1) + '</div><div class="h">' + (off ? '—' : num(h)) + '</div></div>';
-  });
+  let detail;
+  if (hrsView === 'list') {
+    detail = '<div class="hlist">' + d.days.map((h, i) => {
+      const wi = (first + i) % 7, off = h == null || h === 0;
+      return '<div class="hr' + (wi === 0 || wi === 6 ? ' we' : '') + (off ? ' off' : '') + '">' +
+        '<span class="dl">' + esc(dayLabel(P2(m), P2(i + 1), wi)) + '</span>' +
+        '<span class="hv">' + (off ? '—' : esc(num(h) + ' ' + t('hrs.uHr'))) + '</span></div>';
+    }).join('') + '</div>';
+  } else {
+    let cal = WD_SHORT[lang].map(w => '<div class="wh">' + esc(w) + '</div>').join('');
+    for (let i = 0; i < first; i++) cal += '<div class="c pad"></div>';
+    d.days.forEach((h, i) => {
+      const wi = (first + i) % 7, off = h == null || h === 0;
+      cal += '<div class="c' + (wi === 0 || wi === 6 ? ' we' : '') + (off ? ' off' : '') + '">' +
+        '<div class="d">' + (i + 1) + '</div><div class="h">' + (off ? '—' : num(h)) + '</div></div>';
+    });
+    detail = '<div class="hcal">' + cal + '</div>';
+  }
   box.innerHTML =
     '<div class="hsum">' +
       '<div><b>' + d.workDays + '<small>' + esc(t('hrs.uDay')) + '</small></b><span>' + esc(t('hrs.days')) + '</span></div>' +
       '<div><b>' + num(d.total) + '<small>' + esc(t('hrs.uHr')) + '</small></b><span>' + esc(t('hrs.total')) + '</span></div>' +
       '<div class="ot"><b>' + num(d.ot) + '<small>' + esc(t('hrs.uHr')) + '</small></b><span>' + esc(t('hrs.ot')) + '</span></div>' +
     '</div>' +
-    '<div class="hcal">' + cal + '</div>' +
+    '<div class="hview"><button data-hv="cal" class="' + (hrsView === 'cal' ? 'on' : '') + '">' + esc(t('hrs.vCal')) + '</button>' +
+      '<button data-hv="list" class="' + (hrsView === 'list' ? 'on' : '') + '">' + esc(t('hrs.vList')) + '</button></div>' +
+    detail +
     '<div class="hnote">' + esc(t('hrs.note', { at: d.importedAt })) + '</div>';
+  box.querySelectorAll('[data-hv]').forEach(b => b.onclick = () => {
+    hrsView = b.dataset.hv; localStorage.setItem(LS_HVIEW, hrsView); drawHours();
+  });
+}
+
+/** 切換月份：step＝+1 較新、-1 較舊 */
+function stepMonth(step) {
+  if (!hoursInfo) return;
+  const i = hoursInfo.months.indexOf(hoursInfo.month) - step;
+  if (i >= 0 && i < hoursInfo.months.length) loadHours(hoursInfo.months[i]);
+}
+
+/* ─── 底部分頁 ─── */
+let curPage = 'punch';
+function showPage(pg) {
+  curPage = pg;
+  ['punch', 'hours', 'hist'].forEach(k => $('pg-' + k).classList.toggle('hidden', k !== pg));
+  document.querySelectorAll('#tabbar [data-pg]').forEach(b => b.classList.toggle('on', b.dataset.pg === pg));
+  window.scrollTo(0, 0);
+  if (pg === 'hours' && auth && !hoursInfo) loadHours();
+  drawTabBadge();
+}
+function drawTabBadge() {
+  const n = approval && approval.isApprover ? pendingRows.length : 0;
+  $('tbPunchCnt').textContent = n;
+  $('tbPunchCnt').classList.toggle('hidden', !n || curPage === 'punch');
 }
 
 /* ═══════════ 忘刷卡補卡 ═══════════ */
@@ -1753,6 +1862,7 @@ function drawPending() {
     ? pendingRows.map(x => patchItemHtml(x, true)).join('')
     : '<div class="empty">' + esc(t('appr.empty')) + '</div>';
   $('apprList').querySelectorAll('[data-dc]').forEach(b => { b.onclick = () => openDecide(b.dataset.dc); });
+  drawTabBadge();
 }
 
 function openDecide(id) {
@@ -1823,7 +1933,8 @@ function logout() {
   if (pendingType) closeConfirm();
   ['patchSheet', 'decideSheet'].forEach(id => { $(id).classList.remove('on'); $(id).classList.add('hidden'); });
   auth = null; todayRows = []; histResult = null; hoursInfo = null;
-  $('hrsMonth').classList.add('hidden'); $('hrsBody').innerHTML = '';
+  $('hrsNav').classList.add('hidden'); $('hrsBody').innerHTML = '';
+  $('tabbar').classList.add('hidden'); document.body.classList.remove('has-nav');
   reminders = []; firedIds = {}; rmdQueue = []; rmdShowing = null; announcements = [];
   approval = { isApprover: false, pending: 0 }; patchInfo = null; pendingRows = []; decideTarget = null;
   $('rmdCard').classList.add('hidden');
@@ -1896,6 +2007,8 @@ function enterMain(r) {
   patchInfo = null; pendingRows = [];
   drawToday([]); setReminders([]); setAnnouncements([]); drawPatches();
   hoursInfo = null; drawHours();
+  $('tabbar').classList.remove('hidden'); document.body.classList.add('has-nav');
+  showPage('punch');
   applyHome(r);
   setTimeout(() => loadHours(), 1200);   // 晚一點再抓，先讓首頁資料回來
   startWatch();
@@ -1925,6 +2038,9 @@ async function boot() {
 
   $('patchNew').onclick = openPatchForm;
   $('hrsMonth').onchange = () => loadHours($('hrsMonth').value);
+  $('hrsPrev').onclick = () => stepMonth(-1);
+  $('hrsNext').onclick = () => stepMonth(1);
+  document.querySelectorAll('#tabbar [data-pg]').forEach(b => { b.onclick = () => showPage(b.dataset.pg); });
   $('pfCancel').onclick = () => closeOvl('patchSheet');
   $('pfSend').onclick = submitPatch;
   $('pfDate').addEventListener('change', updateOverWarn);

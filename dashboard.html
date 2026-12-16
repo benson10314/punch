@@ -183,10 +183,29 @@ td.num{text-align:right}
 td .sub{font-size:11px;color:var(--muted);margin-top:3px;white-space:normal;line-height:1.5}
 td .sub.bad{color:#fca5a5}
 tr.hbad td{background:#2a1420}
+#hList tr.sel td{background:#14284a}
 .hstat{font-size:11px;padding:3px 9px;border-radius:99px;font-weight:700}
 .hstat.ok{background:#0d3b26;color:#4ade80} .hstat.warn{background:#3a2410;color:#fbbf24}
 .hstat.bad{background:#33202a;color:#fca5a5}
 #hMonth{color-scheme:dark}
+/* 每人每日時數明細（左兩欄固定） */
+table.htbl{font-size:12.5px}
+table.htbl th,table.htbl td{padding:7px 6px}
+table.htbl th.dc,table.htbl td.dc{text-align:center;min-width:34px;font-variant-numeric:tabular-nums}
+table.htbl th.dc{line-height:1.25;letter-spacing:0}
+table.htbl th.dc small{display:block;font-size:10px;font-weight:400}
+table.htbl .we{background:#17203a}
+table.htbl th.we{background:#1c2746}
+table.htbl td.off{color:#3b4a66}
+table.htbl td.tot,table.htbl th.tot{text-align:right;font-weight:700;background:#101a30}
+table.htbl td.tot.ot{color:#fbbf24}
+table.htbl .s1,table.htbl .s2{position:sticky;z-index:2;background:var(--panel)}
+table.htbl th.s1,table.htbl th.s2{z-index:3;background:#111c33}
+table.htbl .s1{left:0;min-width:82px;max-width:82px}
+table.htbl .s2{left:82px;min-width:84px;box-shadow:2px 0 0 var(--line)}
+table.htbl td.s2 .sub{margin-top:1px}
+table.htbl tr.hbad td.s1,table.htbl tr.hbad td.s2{background:#2a1420}
+table.htbl tfoot td{background:#111c33;font-weight:700;border-top:2px solid var(--line)}
 td.wrap{white-space:normal;min-width:150px;max-width:260px;line-height:1.5}
 .overx{color:#f87171;font-weight:700}
 .tohr{font-size:11px;color:#c4b5fd;background:#2e1065;padding:2px 8px;border-radius:99px;white-space:nowrap}
@@ -503,11 +522,7 @@ body.tv .p .nm{font-size:17px}
       <div id="hErr" class="err hidden"></div>
       <div id="hMsg" class="info hidden"></div>
       <div class="tblwrap hidden" id="hPrevWrap">
-        <table>
-          <thead><tr><th>工號</th><th>姓名</th><th>部門</th><th class="num">出勤天數</th>
-            <th class="num">出勤總時數</th><th class="num">總加班時數</th><th>比對</th></tr></thead>
-          <tbody id="hPrev"></tbody>
-        </table>
+        <table class="htbl"><thead id="hPrevHead"></thead><tbody id="hPrev"></tbody><tfoot id="hPrevFoot"></tfoot></table>
       </div>
       <div class="info" style="margin:14px 0 0">
         格式：薪資計算系統匯出的「薪資統計總表」— 第 1 列標題含月份（例如 2026-11），表頭有「工號、姓名、部門、11/1 星期日…、總加班時數」。<br>
@@ -526,12 +541,14 @@ body.tv .p .nm{font-size:17px}
       </div>
       <div id="hViewBox" class="hidden" style="margin-top:16px">
         <h2 id="hViewTitle"></h2>
+        <div class="filters">
+          <select class="txt" id="hvDept"><option>全部</option></select>
+          <input class="txt" id="hvKw" placeholder="搜尋姓名／工號">
+          <span class="live" id="hvCnt"></span>
+          <button class="chipbtn push" id="hvCsv">下載 CSV</button>
+        </div>
         <div class="tblwrap">
-          <table>
-            <thead><tr><th>工號</th><th>姓名</th><th>部門</th><th class="num">出勤天數</th>
-              <th class="num">出勤總時數</th><th class="num">總加班時數</th><th>比對</th></tr></thead>
-            <tbody id="hView"></tbody>
-          </table>
+          <table class="htbl"><thead id="hViewHead"></thead><tbody id="hView"></tbody><tfoot id="hViewFoot"></tfoot></table>
         </div>
       </div>
     </div>
@@ -1647,7 +1664,7 @@ function enter() {
 function logout(msg) {
   clearInterval(timer);
   token = null; data = null; emps = []; exResult = null; boardDate = '';
-  patchData = null; deptData = null; annData = null; hrsParsed = null; hrsList = null; clearHrsFile(); closePM(); closeA(); closeAnn(); closeReaders();
+  patchData = null; deptData = null; annData = null; hrsParsed = null; hrsList = null; hrsViewData = null; clearHrsFile(); closePM(); closeA(); closeAnn(); closeReaders();
   localStorage.removeItem(LS);
   $('app').classList.add('hidden');
   $('login').classList.remove('hidden');
@@ -1777,16 +1794,48 @@ function knownEmp(id) {
   return emps.find(e => e.empId.toUpperCase() === String(id).toUpperCase());
 }
 
-function hrsRowHtml(x) {
-  const e = emps.length ? knownEmp(x.empId) : null;
-  let st;
-  if (!emps.length) st = '<span class="sub">—</span>';
-  else if (!e) st = '<span class="hstat bad">打卡系統找不到此工號</span>';
-  else if (e.name !== x.name) st = '<span class="hstat warn">姓名不同（系統：' + esc(e.name) + '）</span>';
-  else st = '<span class="hstat ok">✓</span>';
-  return '<tr class="' + (emps.length && !e ? 'hbad' : '') + '"><td>' + esc(x.empId) + '</td><td>' + esc(x.name) + '</td><td>' + esc(x.dept) + '</td>' +
-    '<td class="num">' + x.workDays + '</td><td class="num">' + x.total + '</td>' +
-    '<td class="num">' + (x.ot == null ? '0' : hnum(x.ot)) + '</td><td>' + st + '</td></tr>';
+function hrsStatus(x) {
+  if (!emps.length) return '';
+  const e = knownEmp(x.empId);
+  if (!e) return '<div class="sub bad">找不到此工號</div>';
+  if (e.name !== x.name) return '<div class="sub" style="color:#fbbf24">系統姓名：' + esc(e.name) + '</div>';
+  return '';
+}
+
+/** 每人一列、每日一欄的明細表；左邊工號姓名固定，右邊出勤天數／總時數／總加班 */
+function drawHrsTable(month, rows, headEl, bodyEl, footEl) {
+  const [y, mo] = month.split('-').map(Number), nd = daysIn(month);
+  const wd = d => new Date(y, mo - 1, d).getDay();
+  const WD = '日一二三四五六';
+  let head = '<tr><th class="s1">工號</th><th class="s2">姓名／部門</th>';
+  for (let d = 1; d <= nd; d++) {
+    const w = wd(d);
+    head += '<th class="dc' + (w === 0 || w === 6 ? ' we' : '') + '">' + d + '<small>' + WD[w] + '</small></th>';
+  }
+  head += '<th class="tot">出勤天數</th><th class="tot">總時數</th><th class="tot">總加班</th></tr>';
+  headEl.innerHTML = head;
+
+  const daySum = new Array(nd).fill(0);
+  let sumWd = 0, sumTot = 0, sumOt = 0;
+  bodyEl.innerHTML = rows.length ? rows.map(x => {
+    const bad = emps.length && !knownEmp(x.empId);
+    let tr = '<tr class="' + (bad ? 'hbad' : '') + '"><td class="s1">' + esc(x.empId) + '</td>' +
+      '<td class="s2"><b>' + esc(x.name) + '</b><div class="sub">' + esc(x.dept) + '</div>' + hrsStatus(x) + '</td>';
+    for (let d = 1; d <= nd; d++) {
+      const h = x.days[d - 1], w = wd(d), off = h == null || h === 0;
+      if (!off) daySum[d - 1] += h;
+      tr += '<td class="dc' + (w === 0 || w === 6 ? ' we' : '') + (off ? ' off' : '') + '">' + (off ? '·' : hnum(h)) + '</td>';
+    }
+    sumWd += x.workDays; sumTot += x.total; sumOt += Number(x.ot) || 0;
+    return tr + '<td class="tot">' + x.workDays + '</td><td class="tot">' + hnum(x.total) + '</td>' +
+      '<td class="tot ot">' + (x.ot == null ? 0 : hnum(x.ot)) + '</td></tr>';
+  }).join('') : '<tr><td colspan="' + (nd + 5) + '" class="empty">沒有符合的人員</td></tr>';
+
+  footEl.innerHTML = rows.length
+    ? '<tr><td class="s1">合計</td><td class="s2">' + rows.length + ' 人</td>' +
+      daySum.map((v, i) => { const w = wd(i + 1); return '<td class="dc' + (w === 0 || w === 6 ? ' we' : '') + '">' + (v ? hnum(v) : '') + '</td>'; }).join('') +
+      '<td class="tot">' + sumWd + '</td><td class="tot">' + hnum(sumTot) + '</td><td class="tot ot">' + hnum(sumOt) + '</td></tr>'
+    : '';
 }
 
 function clearHrsFile() {
@@ -1855,7 +1904,7 @@ function drawHrsPreview() {
     (had ? '<br><span style="color:#fbbf24">⚠ 這個月份已經匯入過（' + had.count + ' 人，' + esc(had.importedAt) + '），確認匯入會整月覆蓋。</span>' : '') +
     (warns.length ? '<br>' + warns.map(w => '・' + esc(w)).join('<br>') : '');
   $('hMsg').classList.remove('hidden');
-  $('hPrev').innerHTML = rows.map(hrsRowHtml).join('');
+  drawHrsTable(month, rows, $('hPrevHead'), $('hPrev'), $('hPrevFoot'));
   $('hPrevWrap').classList.remove('hidden');
   $('hImport').disabled = !!errs.length || !used;
 }
@@ -1910,21 +1959,65 @@ async function loadHrsList() {
   $('hList').querySelectorAll('[data-hv]').forEach(b => b.onclick = () => viewHrsMonth(b.dataset.hv));
   $('hList').querySelectorAll('[data-hd]').forEach(b => b.onclick = () => deleteHrsMonth(b.dataset.hd));
   if (hrsParsed) drawHrsPreview();   // 重新判斷「已匯入過」提示
+  // 預設打開最新月份（或原本正在看的月份）的每日明細
+  const keep = hrsViewData && hrsList.find(m => m.month === hrsViewData.month);
+  if (hrsList.length) viewHrsMonth(keep ? keep.month : hrsList[0].month);
+  else { hrsViewData = null; $('hViewBox').classList.add('hidden'); }
 }
+
+let hrsViewData = null;   // { month, rows }
 
 async function viewHrsMonth(month) {
   const [y, mo] = month.split('-').map(Number);
-  $('hViewTitle').textContent = y + ' 年 ' + mo + ' 月　員工看到的資料';
-  $('hView').innerHTML = '<tr><td colspan="7" class="empty">載入中…</td></tr>';
+  $('hViewTitle').textContent = y + ' 年 ' + mo + ' 月　每日出勤時數（員工看到的資料）';
+  $('hViewHead').innerHTML = ''; $('hViewFoot').innerHTML = '';
+  $('hView').innerHTML = '<tr><td class="empty">載入中…</td></tr>';
   $('hViewBox').classList.remove('hidden');
+  $('hList').querySelectorAll('tr').forEach(tr => tr.classList.toggle('sel', !!tr.querySelector('[data-hv="' + month + '"]')));
   try {
     const r = await api('adminHoursMonth', { month });
-    $('hView').innerHTML = r.rows.length ? r.rows.map(hrsRowHtml).join('')
-      : '<tr><td colspan="7" class="empty">沒有資料</td></tr>';
+    hrsViewData = { month, rows: r.rows };
   } catch (e) {
     if (/失效|密碼/.test(e.message)) return logout(e.message);
-    $('hView').innerHTML = '<tr><td colspan="7" class="empty">載入失敗：' + esc(e.message) + '</td></tr>';
+    $('hView').innerHTML = '<tr><td class="empty">載入失敗：' + esc(e.message) + '</td></tr>';
+    return;
   }
+  const depts = [...new Set(hrsViewData.rows.map(x => x.dept).filter(Boolean))].sort();
+  const cur = $('hvDept').value;
+  $('hvDept').innerHTML = ['全部'].concat(depts).map(d => '<option>' + esc(d) + '</option>').join('');
+  $('hvDept').value = depts.includes(cur) ? cur : '全部';
+  drawHrsView();
+}
+
+function hrsViewRows() {
+  if (!hrsViewData) return [];
+  const d = $('hvDept').value, k = $('hvKw').value.trim().toLowerCase();
+  return hrsViewData.rows.filter(x => (d === '全部' || x.dept === d) &&
+    (!k || x.empId.toLowerCase().includes(k) || x.name.toLowerCase().includes(k)));
+}
+
+function drawHrsView() {
+  if (!hrsViewData) return;
+  const rows = hrsViewRows();
+  $('hvCnt').textContent = rows.length + ' / ' + hrsViewData.rows.length + ' 人';
+  drawHrsTable(hrsViewData.month, rows, $('hViewHead'), $('hView'), $('hViewFoot'));
+}
+
+function downloadHrsCsv() {
+  if (!hrsViewData) return;
+  const m = hrsViewData.month, nd = daysIn(m), [, mo] = m.split('-').map(Number);
+  const q = v => { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const head = ['工號', '姓名', '部門'];
+  for (let d = 1; d <= nd; d++) head.push(mo + '/' + d);
+  head.push('出勤天數', '出勤總時數', '總加班時數');
+  const lines = [head.map(q).join(',')].concat(hrsViewRows().map(x =>
+    [x.empId, x.name, x.dept].concat(x.days.map(h => h == null ? '' : h), [x.workDays, x.total, x.ot == null ? 0 : x.ot]).map(q).join(',')));
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '出勤時數_' + m + '.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
 async function deleteHrsMonth(month) {
@@ -1946,6 +2039,9 @@ $('hFile').onchange = onHrsFile;
 $('hMonth').onchange = drawHrsPreview;
 $('hClear').onclick = clearHrsFile;
 $('hImport').onclick = importHrs;
+$('hvDept').onchange = drawHrsView;
+$('hvKw').oninput = drawHrsView;
+$('hvCsv').onclick = downloadHrsCsv;
 $('loginBtn').onclick = login;
 $('pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
 $('refreshBtn').onclick = () => load();
