@@ -1244,6 +1244,35 @@ function freshPosition() {
   });
 }
 
+/* 提前定位：按下「上班／下班打卡」、確認面板一出現就先在背景抓新座標，
+   按「確認打卡」時已經有了就直接送出。座標最多沿用 PRELOC_MAX_AGE，過期就重抓；
+   App 一切到背景就作廢（休眠期間人可能已經離開），避免拿舊位置打卡。 */
+const PRELOC_MAX_AGE = 15000;
+let preloc = null;        // { promise, value, at, failed }
+
+function startPreloc() {
+  const o = { value: null, at: 0, failed: false };
+  o.promise = freshPosition().then(v => { o.value = v; o.at = Date.now(); return v; });
+  o.promise.catch(() => { o.failed = true; });   // 先吞掉，確認時再決定要不要重抓
+  preloc = o;
+}
+
+/** 這個座標現在能不能通過打卡條件；不能的話值得重抓一次，不要直接送出去被退 */
+function fitToPunch(p) {
+  if (!cfg || p.acc > cfg.accuracyLimit) return false;
+  return cfg.allowOutside || cfg.locations.some(L =>
+    haversine(p.lat, p.lng, L.lat, L.lng) <= L.radius + (cfg.tolerance || 0));
+}
+
+/** 確認打卡時要用的座標：提前抓到且夠新就直接用；還在抓就等它；其他情況重新定位 */
+function punchPosition(o) {
+  if (!o || o.failed) return freshPosition();
+  if (!o.value) return o.promise;
+  const age = Date.now() - o.at;
+  if (age >= 0 && age <= PRELOC_MAX_AGE && fitToPunch(o.value)) return Promise.resolve(o.value);
+  return freshPosition();
+}
+
 /* ═══════════ 公告 ═══════════
    內容由後端一次帶回中／越／英三種，切換語言不必重抓。
    需要已讀的公告按「我已閱讀」後，人資在戰情室看得到誰讀了。 */
@@ -1411,6 +1440,7 @@ function beep() {
 function askPunch(type) {
   if (busy || !pos || !near) return;
   pendingType = type;
+  startPreloc();
 
   const isIn = type === '上班';
   $('cType').className = 'ctype ' + (isIn ? 'in' : 'out');
@@ -1483,18 +1513,18 @@ function startCountdown(sec) {
 
 function closeConfirm() {
   clearInterval(cdTimer); cdTimer = null;
-  pendingType = null;
+  pendingType = null; preloc = null;
   $('confirm').classList.remove('on');
   setTimeout(() => $('confirm').classList.add('hidden'), 280);
 }
 
 /* ─── 打卡 ─── */
-async function punch(type) {
+async function punch(type, pre) {
   if (busy) return;
   const before = todayRows.filter(r => r.type === type).length;
   busy = true; refreshButtons(); loading(true, t('loading.locate'));
   try {
-    const fresh = await freshPosition();
+    const fresh = await punchPosition(pre);
     pos = fresh; render();
     loading(true, t('loading.send'));
     const r = await api('punch', authBody({ type: type, lat: fresh.lat, lng: fresh.lng, acc: fresh.acc, device: deviceId() }),
@@ -2029,9 +2059,9 @@ async function boot() {
   $('btnOut').onclick = () => askPunch('下班');
   $('cCancel').onclick = closeConfirm;
   $('cGo').onclick = () => {
-    const tp = pendingType;
+    const tp = pendingType, pre = preloc;
     closeConfirm();
-    if (tp) punch(tp);
+    if (tp) punch(tp, pre);
   };
   $('confirm').addEventListener('click', e => { if (e.target.id === 'confirm') closeConfirm(); });
   $('rOk').onclick = ackReminder;
@@ -2063,6 +2093,8 @@ async function boot() {
   setInterval(refreshToday, 300000);
   // 手機從休眠醒來、或切回 App 時立刻補檢查，順便更新補卡狀態
   document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') preloc = null;
+    else if (pendingType) startPreloc();
     if (document.visibilityState === 'visible' && auth) { checkReminders(); refreshToday(); }
   });
   $('histBtn').onclick = loadHistory;
