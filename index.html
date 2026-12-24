@@ -633,6 +633,7 @@ const I18N = {
     'gps.noSupport': '此裝置不支援定位', 'gps.noSupportSub': '請改用 Chrome 或 Safari 開啟。',
     'gps.noHttps': '網址不是 HTTPS', 'gps.noHttpsSub': '瀏覽器只允許在 https:// 網址下取得定位，請確認開啟的是人資提供的正式網址。',
     'gps.denied': '定位權限被拒絕', 'gps.deniedSub': '請到手機「設定 → 瀏覽器 → 位置」開啟權限，或點網址列左側的鎖頭圖示允許定位，然後重新整理。',
+    'gps.updating': '正在更新定位', 'gps.updatingSub': '取得新位置後即可打卡。若一直停在這裡，請確認手機的日期時間為「自動設定」。',
     'gps.timeout': '定位逾時', 'gps.timeoutSub': '訊號不佳，請走到戶外或靠近窗邊，稍候會自動重試。',
     'gps.fail': '無法取得定位', 'gps.failSub': '請確認手機的「定位服務」已開啟。',
     'gps.noLoc': '尚未設定打卡地點', 'gps.noLocSub': '請聯絡人資在系統中設定公司座標。',
@@ -658,7 +659,7 @@ const I18N = {
     'hist.info': '{from} ～ {to}　共 {n} 筆', 'hist.fail': '查詢失敗：{msg}', 'hist.needDates': '請先選擇起訖日期',
     'confirm.cancel': '取消', 'confirm.go': '確認打卡',
     'confirm.dup': '⚠ 你今天已經打過<b>{type}卡</b>（{times}）。<br>確定要再打一次嗎？',
-    'loading.default': '處理中…', 'loading.login': '登入中…', 'loading.locate': '確認位置中…', 'loading.send': '送出打卡…',
+    'loading.default': '處理中…', 'loading.login': '登入中…', 'loading.send': '送出打卡…',
     'punch.ok': '✓ {type}打卡成功　{time}　@{loc}（{dist} 公尺）',
     'note.server': '打卡時間以伺服器時間為準，手機時間不影響紀錄。',
     'err.noApi': '系統尚未設定 API 網址，請聯絡人資', 'err.http': '連線失敗（HTTP {status}）', 'err.generic': '操作失敗',
@@ -668,7 +669,6 @@ const I18N = {
     'ann.acking': '送出中…', 'ann.ackFail': '記錄已閱讀失敗，請稍後再試',
     'loading.verify': '連線不穩，正在確認是否已打卡成功…',
     'punch.okVerified': '✓ 已確認{type}打卡成功（{time}）', 'net.offline': '⚠ 網路不穩，畫面資料可能不是最新的',
-    'err.gpsDenied': '定位權限被拒絕，無法打卡', 'err.gpsFail': '取得定位失敗，請到訊號較好的地方再試',
     'err.AUTH_NOT_FOUND': '查無此員工編號',
     'err.AUTH_DISABLED': '此帳號已停用，請聯絡人資',
     'err.AUTH_EXPIRED': '登入已失效（PIN 可能已被人資變更），請重新登入',
@@ -730,6 +730,7 @@ const I18N = {
     'gps.noSupport': 'Thiết bị không hỗ trợ định vị', 'gps.noSupportSub': 'Vui lòng mở bằng Chrome hoặc Safari.',
     'gps.noHttps': 'Địa chỉ không phải HTTPS', 'gps.noHttpsSub': 'Trình duyệt chỉ cho phép định vị với địa chỉ https://. Vui lòng mở đúng đường dẫn do phòng Nhân sự cung cấp.',
     'gps.denied': 'Quyền định vị bị từ chối', 'gps.deniedSub': 'Vui lòng vào “Cài đặt → Trình duyệt → Vị trí” để cấp quyền, hoặc nhấn biểu tượng ổ khóa trên thanh địa chỉ để cho phép, sau đó tải lại trang.',
+    'gps.updating': 'Đang cập nhật vị trí', 'gps.updatingSub': 'Có vị trí mới là có thể chấm công. Nếu màn hình này không đổi, vui lòng đặt ngày giờ của điện thoại ở chế độ tự động.',
     'gps.timeout': 'Định vị quá thời gian', 'gps.timeoutSub': 'Tín hiệu yếu, vui lòng ra ngoài trời hoặc đến gần cửa sổ. Hệ thống sẽ tự thử lại.',
     'gps.fail': 'Không lấy được vị trí', 'gps.failSub': 'Vui lòng kiểm tra “Dịch vụ định vị” trên điện thoại đã được bật.',
     'gps.noLoc': 'Chưa thiết lập địa điểm chấm công', 'gps.noLocSub': 'Vui lòng liên hệ phòng Nhân sự để thiết lập tọa độ công ty.',
@@ -755,7 +756,7 @@ const I18N = {
     'hist.info': '{from} ～ {to} · {n} lượt', 'hist.fail': 'Tra cứu thất bại: {msg}', 'hist.needDates': 'Vui lòng chọn ngày bắt đầu và kết thúc',
     'confirm.cancel': 'Hủy', 'confirm.go': 'Xác nhận',
     'confirm.dup': '⚠ Hôm nay bạn đã chấm công <b>{type}</b> ({times}).<br>Bạn có chắc muốn chấm thêm lần nữa?',
-    'loading.default': 'Đang xử lý…', 'loading.login': 'Đang đăng nhập…', 'loading.locate': 'Đang xác nhận vị trí…', 'loading.send': 'Đang gửi dữ liệu…',
+    'loading.default': 'Đang xử lý…', 'loading.login': 'Đang đăng nhập…', 'loading.send': 'Đang gửi dữ liệu…',
     'punch.ok': '✓ Chấm công {type} thành công　{time}　@{loc} ({dist} mét)',
     'note.server': 'Thời gian chấm công lấy theo máy chủ, giờ trên điện thoại không ảnh hưởng.',
     'err.noApi': 'Hệ thống chưa cấu hình địa chỉ API, vui lòng liên hệ phòng Nhân sự', 'err.http': 'Kết nối thất bại (HTTP {status})', 'err.generic': 'Thao tác thất bại',
@@ -765,7 +766,6 @@ const I18N = {
     'ann.acking': 'Đang gửi…', 'ann.ackFail': 'Ghi nhận đã đọc thất bại, vui lòng thử lại sau',
     'loading.verify': 'Mạng không ổn định, đang kiểm tra đã chấm công thành công chưa…',
     'punch.okVerified': '✓ Đã xác nhận chấm công {type} thành công ({time})', 'net.offline': '⚠ Mạng không ổn định, dữ liệu có thể chưa cập nhật',
-    'err.gpsDenied': 'Quyền định vị bị từ chối, không thể chấm công', 'err.gpsFail': 'Không lấy được vị trí, vui lòng đến nơi có tín hiệu tốt hơn',
     'err.AUTH_NOT_FOUND': 'Không tìm thấy mã nhân viên',
     'err.AUTH_DISABLED': 'Tài khoản đã bị vô hiệu hóa, vui lòng liên hệ phòng Nhân sự',
     'err.AUTH_EXPIRED': 'Phiên đăng nhập đã hết hạn (có thể mã PIN đã được thay đổi), vui lòng đăng nhập lại',
@@ -827,6 +827,7 @@ const I18N = {
     'gps.noSupport': 'Location not supported', 'gps.noSupportSub': 'Please open this page in Chrome or Safari.',
     'gps.noHttps': 'Not an HTTPS address', 'gps.noHttpsSub': 'Browsers only allow location access on https:// pages. Please use the official link provided by HR.',
     'gps.denied': 'Location permission denied', 'gps.deniedSub': 'Go to Settings → Browser → Location to allow access, or tap the lock icon in the address bar, then reload the page.',
+    'gps.updating': 'Updating location', 'gps.updatingSub': 'You can clock in once a new position arrives. If this does not change, set your phone’s date and time to automatic.',
     'gps.timeout': 'Location timed out', 'gps.timeoutSub': 'Weak signal. Please move outdoors or near a window; it will retry automatically.',
     'gps.fail': 'Unable to get location', 'gps.failSub': 'Please make sure Location Services is turned on.',
     'gps.noLoc': 'No clock-in location set', 'gps.noLocSub': 'Please ask HR to set the company coordinates.',
@@ -852,7 +853,7 @@ const I18N = {
     'hist.info': '{from} ～ {to} · {n} record(s)', 'hist.fail': 'Search failed: {msg}', 'hist.needDates': 'Please choose a start and end date',
     'confirm.cancel': 'Cancel', 'confirm.go': 'Confirm',
     'confirm.dup': '⚠ You already have a <b>{type}</b> record today ({times}).<br>Record another one?',
-    'loading.default': 'Processing…', 'loading.login': 'Signing in…', 'loading.locate': 'Checking location…', 'loading.send': 'Submitting…',
+    'loading.default': 'Processing…', 'loading.login': 'Signing in…', 'loading.send': 'Submitting…',
     'punch.ok': '✓ {type} recorded　{time}　@{loc} ({dist} m)',
     'note.server': 'Times are recorded by the server; your phone’s clock does not affect them.',
     'err.noApi': 'API address is not configured. Please contact HR.', 'err.http': 'Connection failed (HTTP {status})', 'err.generic': 'Operation failed',
@@ -862,7 +863,6 @@ const I18N = {
     'ann.acking': 'Sending…', 'ann.ackFail': 'Could not record your confirmation, please try again',
     'loading.verify': 'Unstable connection, checking whether your punch was recorded…',
     'punch.okVerified': '✓ Confirmed: {type} recorded ({time})', 'net.offline': '⚠ Unstable connection, data may be out of date',
-    'err.gpsDenied': 'Location permission denied; cannot clock in', 'err.gpsFail': 'Unable to get location. Please move to a spot with better signal.',
     'err.AUTH_NOT_FOUND': 'Employee ID not found',
     'err.AUTH_DISABLED': 'This account is disabled. Please contact HR.',
     'err.AUTH_EXPIRED': 'Your session has expired (your PIN may have been changed). Please sign in again.',
@@ -925,7 +925,7 @@ const LS = 'gpsclock.auth', LS_DEV = 'gpsclock.device', LS_BANNER = 'gpsclock.ba
 let lang = detectLang();
 let auth = null;          // {empId, token, name, dept}
 let cfg = null;           // 伺服器設定 + 地點清單
-let pos = null;           // 最近一次定位 {lat,lng,acc}
+let pos = null;           // 最近一次定位 {lat,lng,acc,ts}；ts＝瀏覽器提供的定位時間戳
 let near = null;          // 最近的打卡地點 {name,dist,radius}
 let lastGps = null;       // 最後一次定位狀態，切換語言時用來重畫
 let watchId = null;
@@ -1153,19 +1153,54 @@ function tick() {
 }
 
 /* ─── 定位 ─── */
-function startWatch() {
-  gpsState('', 'gps.locating', null, 'gps.locatingSub', null);
+/* 打卡只用 watchPosition 的座標，而且必須是「本次回到前景之後」取得、距今不超過 POS_MAX_AGE。
+   進背景就停止監看並丟掉座標，回前景重新開始，避免手機解鎖後拿鎖屏前的位置打卡。 */
+const POS_MAX_AGE = 10000;
+let fgSince = Date.now();                                 // 本次前景期間的起點
+let inFront = document.visibilityState !== 'hidden';
+
+function posFresh(p) {
+  return !!p && p.ts >= fgSince && Date.now() - p.ts <= POS_MAX_AGE;
+}
+
+function stopWatch() {
+  if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+  pos = null; near = null;
+}
+
+/** 開始持續定位；一律先停掉舊的，同時間只會有一個監看。updating＝true 時顯示「正在更新定位」 */
+function startWatch(updating) {
+  stopWatch();
+  if (updating) gpsState('', 'gps.updating', null, 'gps.updatingSub', null);
+  else gpsState('', 'gps.locating', null, 'gps.locatingSub', null);
+  refreshButtons();
   if (!navigator.geolocation) return gpsState('bad', 'gps.noSupport', null, 'gps.noSupportSub', null);
   if (!window.isSecureContext) return gpsState('bad', 'gps.noHttps', null, 'gps.noHttpsSub', null);
-  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  // maximumAge 0：重新開始時不要先拿到手機快取的舊位置
   watchId = navigator.geolocation.watchPosition(
-    p => { pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }; render(); },
+    p => {
+      const next = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, ts: p.timestamp };
+      if (!inFront || !posFresh(next)) return;            // 舊座標不採用，繼續等下一筆
+      pos = next; render();
+    },
     err => gpsError(err),
-    { enableHighAccuracy: true, timeout: 20000, maximumAge: 5000 }
+    { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
   );
 }
+
+function onBackground() {
+  inFront = false;
+  if (auth) { stopWatch(); refreshButtons(); }
+}
+/** 回到前景（切回、解鎖、返回快取恢復）。同一次回來可能觸發好幾個事件，只處理第一個 */
+function onForeground() {
+  if (inFront) return;
+  inFront = true; fgSince = Date.now();
+  if (auth) startWatch(true);
+}
+
 function gpsError(err) {
-  pos = null;
+  pos = null; near = null;
   if (err.code === 1) gpsState('bad', 'gps.denied', null, 'gps.deniedSub', null);
   else if (err.code === 3) gpsState('warn', 'gps.timeout', null, 'gps.timeoutSub', null);
   else gpsState('bad', 'gps.fail', null, 'gps.failSub', null);
@@ -1225,52 +1260,17 @@ function render() {
   refreshButtons();
 }
 
+/** 目前座標是否符合精度與範圍條件 */
+function posAllowed() {
+  return !!pos && !!near && pos.acc <= cfg.accuracyLimit &&
+         (near.dist <= near.radius + (cfg.tolerance || 0) || !!cfg.allowOutside);
+}
+
 function refreshButtons() {
-  const limit = near ? near.radius + (cfg.tolerance || 0) : 0;
-  const can = !busy && !!pos && !!near && pos.acc <= cfg.accuracyLimit &&
-              (near.dist <= limit || cfg.allowOutside);
+  const can = !busy && posAllowed();
   $('btnIn').disabled = !can;
   $('btnOut').disabled = !can;
-}
-
-/** 打卡當下重新抓一次「新鮮」座標，不吃快取 */
-function freshPosition() {
-  return new Promise((resolve, reject) => {
-    navigator.geolocation.getCurrentPosition(
-      p => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }),
-      err => reject(new Error(err.code === 1 ? t('err.gpsDenied') : t('err.gpsFail'))),
-      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
-    );
-  });
-}
-
-/* 提前定位：按下「上班／下班打卡」、確認面板一出現就先在背景抓新座標，
-   按「確認打卡」時已經有了就直接送出。座標最多沿用 PRELOC_MAX_AGE，過期就重抓；
-   App 一切到背景就作廢（休眠期間人可能已經離開），避免拿舊位置打卡。 */
-const PRELOC_MAX_AGE = 15000;
-let preloc = null;        // { promise, value, at, failed }
-
-function startPreloc() {
-  const o = { value: null, at: 0, failed: false };
-  o.promise = freshPosition().then(v => { o.value = v; o.at = Date.now(); return v; });
-  o.promise.catch(() => { o.failed = true; });   // 先吞掉，確認時再決定要不要重抓
-  preloc = o;
-}
-
-/** 這個座標現在能不能通過打卡條件；不能的話值得重抓一次，不要直接送出去被退 */
-function fitToPunch(p) {
-  if (!cfg || p.acc > cfg.accuracyLimit) return false;
-  return cfg.allowOutside || cfg.locations.some(L =>
-    haversine(p.lat, p.lng, L.lat, L.lng) <= L.radius + (cfg.tolerance || 0));
-}
-
-/** 確認打卡時要用的座標：提前抓到且夠新就直接用；還在抓就等它；其他情況重新定位 */
-function punchPosition(o) {
-  if (!o || o.failed) return freshPosition();
-  if (!o.value) return o.promise;
-  const age = Date.now() - o.at;
-  if (age >= 0 && age <= PRELOC_MAX_AGE && fitToPunch(o.value)) return Promise.resolve(o.value);
-  return freshPosition();
+  if (pendingType) paintGo();
 }
 
 /* ═══════════ 公告 ═══════════
@@ -1439,8 +1439,8 @@ function beep() {
 /* ─── 打卡確認面板 ─── */
 function askPunch(type) {
   if (busy || !pos || !near) return;
+  if (!posFresh(pos)) return startWatch(true);   // 過期：等新座標，由使用者再按一次
   pendingType = type;
-  startPreloc();
 
   const isIn = type === '上班';
   $('cType').className = 'ctype ' + (isIn ? 'in' : 'out');
@@ -1477,7 +1477,24 @@ function paintConfirm(type) {
   } else {
     warn.classList.add('hidden');
   }
-  if (!cdTimer) $('cGo').textContent = t('confirm.go');
+  paintGo();
+}
+
+/** 確認鈕：倒數中不動它；等新座標時鎖住並顯示「正在更新定位」 */
+function paintGo() {
+  if (cdTimer) return;
+  $('cGo').disabled = !pos;
+  $('cGo').textContent = t(pos ? 'confirm.go' : 'gps.updating');
+}
+
+/** 按下「確認打卡」 */
+function confirmPunch() {
+  const type = pendingType;
+  if (!type || busy) return;
+  if (!posFresh(pos)) return startWatch(true);   // 面板留著，新座標到了再由使用者按一次
+  closeConfirm();
+  if (!posAllowed()) return toast(t(lastGps[1], lastGps[2]), 'bad');
+  punch(type);
 }
 
 /** sec > 0 時，確認鈕在倒數結束前不能按，鈕面顯示三語「請詳閱提醒」與剩餘秒數 */
@@ -1487,9 +1504,8 @@ function startCountdown(sec) {
 
   const done = () => {
     clearInterval(cdTimer); cdTimer = null;
-    go.disabled = false;
-    go.textContent = t('confirm.go');
     acts.classList.remove('waiting');
+    paintGo();
   };
   if (!sec || sec < 1) return done();
 
@@ -1513,21 +1529,19 @@ function startCountdown(sec) {
 
 function closeConfirm() {
   clearInterval(cdTimer); cdTimer = null;
-  pendingType = null; preloc = null;
+  pendingType = null;
   $('confirm').classList.remove('on');
   setTimeout(() => $('confirm').classList.add('hidden'), 280);
 }
 
 /* ─── 打卡 ─── */
-async function punch(type, pre) {
+async function punch(type) {
   if (busy) return;
   const before = todayRows.filter(r => r.type === type).length;
-  busy = true; refreshButtons(); loading(true, t('loading.locate'));
+  const at = pos;                                  // 呼叫前已確認過有效期限、精度與範圍
+  busy = true; refreshButtons(); loading(true, t('loading.send'));
   try {
-    const fresh = await punchPosition(pre);
-    pos = fresh; render();
-    loading(true, t('loading.send'));
-    const r = await api('punch', authBody({ type: type, lat: fresh.lat, lng: fresh.lng, acc: fresh.acc, device: deviceId() }),
+    const r = await api('punch', authBody({ type: type, lat: at.lat, lng: at.lng, acc: at.acc, device: deviceId() }),
                         { timeout: 40000 });
     drawToday(r.today);
     toast(t('punch.ok', { type: typeText(type), time: r.time, loc: r.location, dist: r.distance }),
@@ -1970,7 +1984,7 @@ function logout() {
   $('rmdCard').classList.add('hidden');
   $('apprCard').classList.add('hidden');
   $('remind').classList.remove('on'); $('remind').classList.add('hidden');
-  if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+  stopWatch();
   $('mainView').classList.add('hidden');
   $('loginView').classList.remove('hidden');
   $('pin').value = '';
@@ -2058,11 +2072,7 @@ async function boot() {
   $('btnIn').onclick = () => askPunch('上班');
   $('btnOut').onclick = () => askPunch('下班');
   $('cCancel').onclick = closeConfirm;
-  $('cGo').onclick = () => {
-    const tp = pendingType, pre = preloc;
-    closeConfirm();
-    if (tp) punch(tp, pre);
-  };
+  $('cGo').onclick = confirmPunch;
   $('confirm').addEventListener('click', e => { if (e.target.id === 'confirm') closeConfirm(); });
   $('rOk').onclick = ackReminder;
 
@@ -2093,10 +2103,11 @@ async function boot() {
   setInterval(refreshToday, 300000);
   // 手機從休眠醒來、或切回 App 時立刻補檢查，順便更新補卡狀態
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') preloc = null;
-    else if (pendingType) startPreloc();
+    if (document.visibilityState === 'hidden') onBackground(); else onForeground();
     if (document.visibilityState === 'visible' && auth) { checkReminders(); refreshToday(); }
   });
+  addEventListener('pagehide', onBackground);      // 進入瀏覽器返回快取
+  addEventListener('pageshow', () => { if (document.visibilityState !== 'hidden') onForeground(); });
   $('histBtn').onclick = loadHistory;
   document.querySelectorAll('[data-q]').forEach(b => {
     b.onclick = () => { setQRange(b.dataset.q); loadHistory(); };
